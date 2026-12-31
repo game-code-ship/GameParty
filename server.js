@@ -1,13 +1,18 @@
-// Party Games server: serves index.html + a tiny realtime document store over WebSocket.
+// Party Games server: serves index.html + ads.txt + a tiny realtime document store over WebSocket.
 const http=require('http'),fs=require('fs'),path=require('path'),os=require('os');
 const {WebSocketServer}=require('ws');
 const store=new Map();            // "rooms/ABCD/players/u1" -> object
 const touched=new Map();          // room code -> last activity
 const par=p=>p.split('/').slice(0,-1).join('/');
 const server=http.createServer((req,res)=>{
-  if(req.url.split('?')[0]==='/'||req.url.startsWith('/#')){
+  const url=req.url.split('?')[0];
+  if(url==='/'||req.url.startsWith('/#')){
     res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});
     return fs.createReadStream(path.join(__dirname,'index.html')).pipe(res);
+  }
+  if(url==='/ads.txt'){
+    res.writeHead(200,{'Content-Type':'text/plain; charset=utf-8'});
+    return res.end('google.com, pub-5503848247048397, DIRECT, f08c47fec0942fa0');
   }
   res.writeHead(404);res.end('Not found');
 });
